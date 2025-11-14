@@ -1,0 +1,25 @@
+version: '3.4'
+services:
+  monolith-api:
+    image: monolith-api:latest
+    build:
+      context: .
+      dockerfile: src/Host/Monolith.API/Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+    depends_on:
+      - sqlserver
+      - redis
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      SA_PASSWORD: "Your_password123"
+      ACCEPT_EULA: "Y"
+    ports:
+      - "1433:1433"
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"

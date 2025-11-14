@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Restore dependencies
+        run: dotnet restore src/Host/Monolith.API/Monolith.API.csproj
+      - name: Build
+        run: dotnet build src/Host/Monolith.API/Monolith.API.csproj --configuration Release --no-restore
+      - name: Test
+        run: dotnet test tests/UnitTests --no-restore --verbosity normal
+      - name: Publish
+        run: dotnet publish src/Host/Monolith.API/Monolith.API.csproj --configuration Release --no-restore --output ./publish

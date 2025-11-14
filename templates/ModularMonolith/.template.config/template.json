@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Your Name",
+  "classifications": ["WebAPI", "DDD", "Modular Monolith", "CQRS", "Clean Architecture"],
+  "identity": "DotNetDDD.ModularMonolith",
+  "name": ".NET DDD Modular Monolith Template",
+  "shortName": "ddd-modmonolith",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "sourceName": "ModularMonolith"
+,
+  "minimumRequiredVersion": "17.6.0",
+  "preferNameDirectory": true,
+  "symbols": {
+    "db": {
+      "type": "parameter",
+      "choices": ["sqlserver", "postgresql", "mysql", "sqlite", "inmemory"],
+      "defaultValue": "sqlserver",
+      "description": "Database provider"
+    },
+    "data-access": {
+      "type": "parameter",
+      "choices": ["efcore", "dapper"],
+      "defaultValue": "efcore",
+      "description": "Data access layer"
+    },
+    "mapper": {
+      "type": "parameter",
+      "choices": ["automapper", "mapster"],
+      "defaultValue": "automapper",
+      "description": "Object mapping"
+    },
+    "auth": {
+      "type": "parameter",
+      "choices": ["jwt", "oauth2"],
+      "defaultValue": "jwt",
+      "description": "Authentication"
+    },
+    "logging": {
+      "type": "parameter",
+      "choices": ["serilog", "netlogging"],
+      "defaultValue": "serilog",
+      "description": "Logging framework"
+    },
+    "cache": {
+      "type": "parameter",
+      "choices": ["hybrid", "redis", "inmemory", "none"],
+      "defaultValue": "inmemory",
+      "description": "Caching"
+    },
+    "test": {
+      "type": "parameter",
+      "choices": ["xunit", "nunit"],
+      "defaultValue": "xunit",
+      "description": "Test framework"
+    },
+    "api-style": {
+      "type": "parameter",
+      "choices": ["controllers", "minimal"],
+      "defaultValue": "controllers",
+      "description": "API style"
+    },
+    "messaging": {
+      "type": "parameter",
+      "choices": ["rabbitmq", "kafka", "none"],
+      "defaultValue": "none",
+      "description": "Messaging integration"
+    }
+  }
+}
