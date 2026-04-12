@@ -1,16 +1,16 @@
 using MassTransit;
 using Microsoft.Extensions.Logging;
+using Orders.Domain.Aggregates.Order.Events;
 
-namespace Orders.Infrastructure.Messaging {
-    public class OrderCreatedConsumer : IConsumer<OrderCreatedEvent> {
-        private readonly ILogger<OrderCreatedConsumer> _logger;
-        public OrderCreatedConsumer(ILogger<OrderCreatedConsumer> logger) {
-            _logger = logger;
-        }
-        public async Task Consume(ConsumeContext<OrderCreatedEvent> context) {
-            _logger.LogInformation($"Order created: {context.Message.OrderId}");
-            // Handle event
-            await Task.CompletedTask;
-        }
+namespace Orders.Infrastructure.Messaging;
+
+public class OrderCreatedConsumer(ILogger<OrderCreatedConsumer> logger)
+    : IConsumer<OrderCreatedEvent>
+{
+    public Task Consume(ConsumeContext<OrderCreatedEvent> context)
+    {
+        logger.LogInformation("Order created: {OrderId} for customer {CustomerId}",
+            context.Message.OrderId, context.Message.CustomerId);
+        return Task.CompletedTask;
     }
 }

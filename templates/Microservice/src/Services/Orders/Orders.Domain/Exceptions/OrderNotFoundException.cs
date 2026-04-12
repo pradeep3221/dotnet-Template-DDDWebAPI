@@ -1,3 +1,7 @@
-namespace Orders.Domain.Exceptions {
-    public class OrderNotFoundException : Exception {}
+namespace Orders.Domain.Exceptions;
+
+public sealed class OrderNotFoundException(Guid orderId)
+    : Exception($"Order with ID '{orderId}' was not found.")
+{
+    public Guid OrderId { get; } = orderId;
 }

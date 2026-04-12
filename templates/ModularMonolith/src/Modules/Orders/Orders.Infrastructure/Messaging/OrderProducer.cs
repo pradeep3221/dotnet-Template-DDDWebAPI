@@ -1,16 +1,13 @@
+using BuildingBlocks.Messaging;
 using MassTransit;
 
-namespace Modules.Orders.Orders.Infrastructure.Messaging {
-    public class OrderProducer {
-        private readonly IPublishEndpoint _publishEndpoint;
-        public OrderProducer(IPublishEndpoint publishEndpoint) {
-            _publishEndpoint = publishEndpoint;
-        }
-        public async Task PublishOrderCreatedAsync(Guid orderId) {
-            await _publishEndpoint.Publish(new OrderCreatedEvent { OrderId = orderId });
-        }
-    }
-    public class OrderCreatedEvent {
-        public Guid OrderId { get; set; }
+namespace Modules.Orders.Orders.Infrastructure.Messaging;
+
+public class OrderProducer(IPublishEndpoint publishEndpoint) : IIntegrationEventBus
+{
+    public async Task PublishAsync<T>(T @event, CancellationToken ct = default)
+        where T : class
+    {
+        await publishEndpoint.Publish(@event, ct);
     }
 }

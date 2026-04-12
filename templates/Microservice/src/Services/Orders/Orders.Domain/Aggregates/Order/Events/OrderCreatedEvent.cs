@@ -1,3 +1,5 @@
-namespace Orders.Domain.Aggregates.Order.Events {
-    public class OrderCreatedEvent : BuildingBlocks.Domain.Abstractions.IDomainEvent {}
-}
+using BuildingBlocks.Domain.Abstractions;
+
+namespace Orders.Domain.Aggregates.Order.Events;
+
+public sealed record OrderCreatedEvent(Guid OrderId, string CustomerId) : IDomainEvent;

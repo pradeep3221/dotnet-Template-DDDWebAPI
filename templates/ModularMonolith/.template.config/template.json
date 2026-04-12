@@ -1,6 +1,6 @@
 {
   "$schema": "http://json.schemastore.org/template",
-  "author": "Your Name",
+  "author": "Katakam",
   "classifications": ["WebAPI", "DDD", "Modular Monolith", "CQRS", "Clean Architecture"],
   "identity": "DotNetDDD.ModularMonolith",
   "name": ".NET DDD Modular Monolith Template",
@@ -9,64 +9,304 @@
     "language": "C#",
     "type": "project"
   },
-  "sourceName": "ModularMonolith"
-,
+  "sourceName": "ModularMonolith",
   "minimumRequiredVersion": "17.6.0",
   "preferNameDirectory": true,
   "symbols": {
-    "db": {
+    "DatabaseProvider": {
       "type": "parameter",
-      "choices": ["sqlserver", "postgresql", "mysql", "sqlite", "inmemory"],
-      "defaultValue": "sqlserver",
-      "description": "Database provider"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "SqlServer", "description": "Microsoft SQL Server" },
+        { "choice": "PostgreSQL", "description": "PostgreSQL database" },
+        { "choice": "MySQL", "description": "MySQL database" },
+        { "choice": "SQLite", "description": "SQLite database" },
+        { "choice": "InMemory", "description": "In-memory database (for testing)" }
+      ],
+      "defaultValue": "SqlServer",
+      "description": "The database provider to use"
     },
-    "data-access": {
+    "DataAccess": {
       "type": "parameter",
-      "choices": ["efcore", "dapper"],
-      "defaultValue": "efcore",
-      "description": "Data access layer"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "EFCore", "description": "Entity Framework Core with migrations and repository pattern" },
+        { "choice": "Dapper", "description": "Dapper lightweight micro-ORM with manual SQL" }
+      ],
+      "defaultValue": "EFCore",
+      "description": "The data access technology to use"
     },
-    "mapper": {
+    "Mapper": {
       "type": "parameter",
-      "choices": ["automapper", "mapster"],
-      "defaultValue": "automapper",
-      "description": "Object mapping"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "AutoMapper", "description": "AutoMapper with profile-based configuration" },
+        { "choice": "Mapster", "description": "Mapster lightweight code-first mapper" }
+      ],
+      "defaultValue": "AutoMapper",
+      "description": "The object mapping library to use"
     },
-    "auth": {
+    "Authentication": {
       "type": "parameter",
-      "choices": ["jwt", "oauth2"],
-      "defaultValue": "jwt",
-      "description": "Authentication"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "JWT", "description": "JWT token-based authentication" },
+        { "choice": "OAuth2", "description": "OAuth2/OpenID Connect authentication" }
+      ],
+      "defaultValue": "JWT",
+      "description": "The authentication mechanism to use"
     },
-    "logging": {
+    "Logging": {
       "type": "parameter",
-      "choices": ["serilog", "netlogging"],
-      "defaultValue": "serilog",
-      "description": "Logging framework"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "Serilog", "description": "Serilog structured logging" },
+        { "choice": "Default", "description": "Built-in .NET logging" }
+      ],
+      "defaultValue": "Serilog",
+      "description": "The logging framework to use"
     },
-    "cache": {
+    "Caching": {
       "type": "parameter",
-      "choices": ["hybrid", "redis", "inmemory", "none"],
-      "defaultValue": "inmemory",
-      "description": "Caching"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "HybridCache", "description": ".NET 10 HybridCache (Redis + Memory)" },
+        { "choice": "Redis", "description": "Redis distributed cache" },
+        { "choice": "InMemory", "description": "In-memory caching" },
+        { "choice": "None", "description": "No caching" }
+      ],
+      "defaultValue": "InMemory",
+      "description": "The caching strategy to use"
     },
-    "test": {
+    "TestingFramework": {
       "type": "parameter",
-      "choices": ["xunit", "nunit"],
-      "defaultValue": "xunit",
-      "description": "Test framework"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "xUnit", "description": "xUnit testing framework" },
+        { "choice": "NUnit", "description": "NUnit testing framework" }
+      ],
+      "defaultValue": "xUnit",
+      "description": "The testing framework to use"
     },
-    "api-style": {
+    "ApiStyle": {
       "type": "parameter",
-      "choices": ["controllers", "minimal"],
-      "defaultValue": "controllers",
-      "description": "API style"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "Controllers", "description": "Traditional MVC controllers" },
+        { "choice": "MinimalApis", "description": "Minimal API endpoints" }
+      ],
+      "defaultValue": "Controllers",
+      "description": "The API style to use"
     },
-    "messaging": {
+    "Messaging": {
       "type": "parameter",
-      "choices": ["rabbitmq", "kafka", "none"],
-      "defaultValue": "none",
-      "description": "Messaging integration"
+      "datatype": "choice",
+      "choices": [
+        { "choice": "RabbitMQ", "description": "MassTransit with RabbitMQ transport" },
+        { "choice": "AzureServiceBus", "description": "MassTransit with Azure Service Bus transport" },
+        { "choice": "Kafka", "description": "MassTransit with Kafka transport" },
+        { "choice": "None", "description": "No messaging infrastructure" }
+      ],
+      "defaultValue": "None",
+      "description": "The messaging transport to use with MassTransit"
+    },
+    "Observability": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "OpenTelemetry", "description": "OpenTelemetry for tracing, metrics, and logging" },
+        { "choice": "None", "description": "No observability instrumentation" }
+      ],
+      "defaultValue": "None",
+      "description": "The observability framework to use"
+    },
+    "Resilience": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Include resilience policies (Polly via Microsoft.Extensions.Http.Resilience)"
+    },
+    "UseSwagger": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include Swagger/OpenAPI documentation"
+    },
+    "UseHealthChecks": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include health check endpoints"
+    },
+    "IncludeDocker": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include Dockerfile and docker-compose"
+    },
+    "IncludeGitHubActions": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Include GitHub Actions CI/CD workflow"
+    },
+    "UseEFCore": {
+      "type": "computed",
+      "value": "(DataAccess == \"EFCore\")"
+    },
+    "UseDapper": {
+      "type": "computed",
+      "value": "(DataAccess == \"Dapper\")"
+    },
+    "UseAutoMapper": {
+      "type": "computed",
+      "value": "(Mapper == \"AutoMapper\")"
+    },
+    "UseMapster": {
+      "type": "computed",
+      "value": "(Mapper == \"Mapster\")"
+    },
+    "UseJWT": {
+      "type": "computed",
+      "value": "(Authentication == \"JWT\")"
+    },
+    "UseOAuth2": {
+      "type": "computed",
+      "value": "(Authentication == \"OAuth2\")"
+    },
+    "UseSerilog": {
+      "type": "computed",
+      "value": "(Logging == \"Serilog\")"
+    },
+    "UseHybridCache": {
+      "type": "computed",
+      "value": "(Caching == \"HybridCache\")"
+    },
+    "UseRedis": {
+      "type": "computed",
+      "value": "(Caching == \"Redis\" || Caching == \"HybridCache\")"
+    },
+    "UseInMemoryCache": {
+      "type": "computed",
+      "value": "(Caching == \"InMemory\")"
+    },
+    "UseXUnit": {
+      "type": "computed",
+      "value": "(TestingFramework == \"xUnit\")"
+    },
+    "UseNUnit": {
+      "type": "computed",
+      "value": "(TestingFramework == \"NUnit\")"
+    },
+    "UseControllers": {
+      "type": "computed",
+      "value": "(ApiStyle == \"Controllers\")"
+    },
+    "UseMinimalApis": {
+      "type": "computed",
+      "value": "(ApiStyle == \"MinimalApis\")"
+    },
+    "UseMessaging": {
+      "type": "computed",
+      "value": "(Messaging != \"None\")"
+    },
+    "UseRabbitMQ": {
+      "type": "computed",
+      "value": "(Messaging == \"RabbitMQ\")"
+    },
+    "UseAzureServiceBus": {
+      "type": "computed",
+      "value": "(Messaging == \"AzureServiceBus\")"
+    },
+    "UseKafka": {
+      "type": "computed",
+      "value": "(Messaging == \"Kafka\")"
+    },
+    "UseObservability": {
+      "type": "computed",
+      "value": "(Observability == \"OpenTelemetry\")"
+    },
+    "UseResilience": {
+      "type": "computed",
+      "value": "(Resilience)"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Skip automatic NuGet restore after project creation"
     }
-  }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!IncludeDocker)",
+          "exclude": [
+            "docker-compose.yml",
+            "src/**/Dockerfile"
+          ]
+        },
+        {
+          "condition": "(!IncludeGitHubActions)",
+          "exclude": [
+            ".github/**"
+          ]
+        },
+        {
+          "condition": "(UseMinimalApis)",
+          "exclude": [
+            "src/**/Controllers/**"
+          ]
+        },
+        {
+          "condition": "(UseControllers)",
+          "exclude": [
+            "src/**/Endpoints/**"
+          ]
+        },
+        {
+          "condition": "(Messaging == 'None')",
+          "exclude": [
+            "src/**/Messaging/**"
+          ]
+        },
+        {
+          "condition": "(Observability == 'None')",
+          "exclude": [
+            "src/**/Observability/**"
+          ]
+        },
+        {
+          "condition": "(!UseSwagger)",
+          "exclude": [
+            "src/**/Swagger/**"
+          ]
+        },
+        {
+          "condition": "(!UseHealthChecks)",
+          "exclude": [
+            "src/**/HealthChecks/**"
+          ]
+        },
+        {
+          "condition": "(TestingFramework != 'NUnit')",
+          "exclude": [
+            "tests/UnitTests/**/OrderTestsNUnit.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages",
+      "manualInstructions": [
+        { "text": "Run 'dotnet restore'" }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
 }

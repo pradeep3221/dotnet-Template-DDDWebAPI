@@ -1,27 +1,49 @@
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.Logging;
-using System;
 using System.Net;
-using System.Threading.Tasks;
+using FluentValidation;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using Modules.Orders.Orders.Domain.Exceptions;
 
-namespace Host.Monolith.API.Startup.ExceptionHandling {
-    public class ExceptionMiddleware {
-        private readonly RequestDelegate _next;
-        private readonly ILogger<ExceptionMiddleware> _logger;
+namespace Monolith.API.Startup.ExceptionHandling;
 
-        public ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger) {
-            _next = next;
-            _logger = logger;
+public class ExceptionMiddleware(RequestDelegate next, ILogger<ExceptionMiddleware> logger)
+{
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await next(context);
         }
-
-        public async Task InvokeAsync(HttpContext context) {
-            try {
-                await _next(context);
-            } catch (Exception ex) {
-                _logger.LogError(ex, "Unhandled exception");
-                context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                await context.Response.WriteAsync("An unexpected error occurred.");
-            }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);
+            await HandleExceptionAsync(context, ex);
         }
+    }
+
+    private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+    {
+        var (statusCode, title) = exception switch
+        {
+            OrderNotFoundException => ((int)HttpStatusCode.NotFound, "Not Found"),
+            ValidationException => ((int)HttpStatusCode.UnprocessableEntity, "Validation Error"),
+            InvalidOperationException => ((int)HttpStatusCode.Conflict, "Conflict"),
+            ArgumentException => ((int)HttpStatusCode.BadRequest, "Bad Request"),
+            _ => ((int)HttpStatusCode.InternalServerError, "Internal Server Error")
+        };
+
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = exception.Message,
+            Instance = context.Request.Path,
+            Extensions = { ["traceId"] = context.TraceIdentifier }
+        };
+
+        context.Response.StatusCode = statusCode;
+        context.Response.ContentType = "application/problem+json";
+        return context.Response.WriteAsJsonAsync(problem);
     }
 }

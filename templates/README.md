@@ -1,11 +1,80 @@
-# .NET DDD Project Template
+# .NET DDD Project Templates 2026
 
-This repository provides two production-grade .NET DDD architectures: 
+This repository provides two production-grade .NET 10 DDD architectures:
 Ready-to-use Microservice or Modular Monolith Starter Template
-- Microservice
-- Modular Monolith
+- **Microservice** (`templates/Microservice`)
+- **Modular Monolith** (`templates/ModularMonolith`)
 
-## How to use
+## Quick Start
+
+### Installation
+```powershell
+# Install Microservice template
+cd templates/Microservice
+dotnet new install .
+
+# Install Modular Monolith template
+cd templates/ModularMonolith
+dotnet new install .
+
+# Verify installation
+dotnet new list ddd
+```
+
+### Create New Project
+```powershell
+# Microservice (interactive - prompts for each option)
+dotnet new ddd-microservice -n MyOrderService
+
+# Microservice with specific options
+dotnet new ddd-microservice -n MyOrderService \
+  --DataAccess EFCore \
+  --DatabaseProvider SqlServer \
+  --Mapper AutoMapper \
+  --Authentication JWT \
+  --Caching HybridCache \
+  --TestingFramework xUnit \
+  --Messaging RabbitMQ \
+  --Observability OpenTelemetry \
+  --IncludeDocker true \
+  --IncludeGitHubActions true
+
+# Modular Monolith
+dotnet new ddd-modmonolith -n MyMonolithApp
+
+# Modular Monolith with specific options
+dotnet new ddd-modmonolith -n MyMonolithApp \
+  --DataAccess EFCore \
+  --DatabaseProvider PostgreSQL \
+  --Authentication JWT \
+  --Caching Redis \
+  --Messaging AzureServiceBus
+```
+
+### Template Parameters
+| Parameter | Options | Default |
+|-----------|---------|---------|
+| `--DatabaseProvider` | SqlServer, PostgreSQL, MySQL, SQLite, InMemory | SqlServer |
+| `--DataAccess` | EFCore, Dapper | EFCore |
+| `--Mapper` | AutoMapper, Mapster | AutoMapper |
+| `--Authentication` | JWT, OAuth2 | JWT |
+| `--Logging` | Serilog, Default | Serilog |
+| `--Caching` | HybridCache, Redis, InMemory, None | InMemory |
+| `--TestingFramework` | xUnit, NUnit | xUnit |
+| `--ApiStyle` | Controllers, MinimalApis | Controllers |
+| `--Messaging` | RabbitMQ, AzureServiceBus, Kafka, None | None |
+| `--Observability` | OpenTelemetry, None | None |
+| `--Resilience` | true/false | false |
+| `--UseSwagger` | true/false | true |
+| `--UseHealthChecks` | true/false | true |
+| `--IncludeDocker` | true/false | true |
+| `--IncludeGitHubActions` | true/false | true |
+
+## Scaffold Document
+
+- [ScaffoldDotNetDDDTemplate.md](ScaffoldDotNetDDDTemplate.md)
+
+## How to use (Manual)
 
 1. Choose your preferred architecture:
    - `templates/Microservice` for microservice-based solution
@@ -19,7 +88,7 @@ Each template includes recommended folder structure, sample .csproj files, and b
 ---
 
 Below is a **clean, practical, modern .NET DDD project structure** you can directly use for microservices or modular monoliths.
-Optimized for **.NET 9**, **Clean Architecture + DDD + CQRS**, with Outbox, Domain Events, DI boundaries, and Testing.
+Optimized for **.NET 10**, **Clean Architecture + DDD + CQRS**, with Outbox, Domain Events, DI boundaries, and Testing.
 
 ---
 
@@ -1255,45 +1324,49 @@ All options are included as samples. To use a specific stack, copy the relevant 
 
 For more details, see the sample files in each folder.
 
-# ⚙️ Configurable Stack Options
+# ⚙️ Template Parameters (Full Reference)
 
-You can select stack options using template symbols when creating a new project from this template. Example symbols:
+All parameters are configured in each template's `.template.config/template.json` and use `datatype: "choice"` with computed symbols:
 
-| Symbol                | Description                                 | Choices/Values                      |
-|-----------------------|---------------------------------------------|-------------------------------------|
-| --db                  | Database provider                           | sqlserver, postgresql, mysql, sqlite, inmemory |
-| --data-access         | Data access layer                           | efcore, dapper                      |
-| --mapper              | Object mapping                              | automapper, mapster                 |
-| --auth                | Authentication                             | jwt, oauth2                         |
-| --logging             | Logging framework                           | serilog, netlogging                 |
-| --cache               | Caching                                     | hybrid, redis, inmemory, none       |
-| --test                | Test framework                              | xunit, nunit                        |
-| --api-style           | API style                                   | controllers, minimal                |
-| --messaging           | Messaging integration                       | rabbitmq, kafka, none               |
+| Parameter | Options | Default |
+|-----------|---------|--------|
+| `--DatabaseProvider` | SqlServer, PostgreSQL, MySQL, SQLite, InMemory | SqlServer |
+| `--DataAccess` | EFCore, Dapper | EFCore |
+| `--Mapper` | AutoMapper, Mapster | AutoMapper |
+| `--Authentication` | JWT, OAuth2 | JWT |
+| `--Logging` | Serilog, Default | Serilog |
+| `--Caching` | HybridCache, Redis, InMemory, None | InMemory |
+| `--TestingFramework` | xUnit, NUnit | xUnit |
+| `--ApiStyle` | Controllers, MinimalApis | Controllers |
+| `--Messaging` | RabbitMQ, AzureServiceBus, Kafka, None | None |
+| `--Observability` | OpenTelemetry, None | None |
+| `--Resilience` | true/false | false |
+| `--UseSwagger` | true/false | true |
+| `--UseHealthChecks` | true/false | true |
+| `--IncludeDocker` | true/false | true |
+| `--IncludeGitHubActions` | true/false | true |
 
-To use symbols, run:
-```shell
-dotnet new dddwebapi -n MyProject --db sqlserver --data-access efcore --mapper automapper --auth jwt --logging serilog --cache redis --test xunit --api-style controllers --messaging rabbitmq
-```
-
-See individual template configurations for more details.
+Conditional code uses `<!--#if (UseEFCore) -->` in `.csproj` files and `//#if (UseSerilog)` in `.cs` files.
 
 # 📥 How to Use This Template in Visual Studio
 
-1. Build the template project if needed.
-2. Copy the desired template folder (`Microservice` or `ModularMonolith`) to:
-    - `%USERPROFILE%\.templateengine\dotnetcli\templates`
-    - Or package as a NuGet `.nupkg` and install with `dotnet new -i <path-to-nupkg>`
-3. Restart Visual Studio 2026.
-4. Go to **File → New → Project**.
-5. Search for your template name (e.g., ".NET DDD Microservice Template").
-6. Select it, configure stack options (symbols), and create your project.
+1. Install the template:
+    ```shell
+    cd templates/Microservice && dotnet new install .
+    cd templates/ModularMonolith && dotnet new install .
+    ```
+    Or package as a NuGet `.nupkg` and install with `dotnet new install <path-to-nupkg>`
+2. Open Visual Studio 2022/2026.
+3. Go to **File → New → Project**.
+4. Search for your template name (e.g., ".NET DDD Microservice Template").
+5. Select it, configure stack options, and create your project.
 
 Or use the command line:
 ```shell
-dotnet new ddd-microservice -n MyProject --db sqlserver --data-access efcore ...
+dotnet new ddd-microservice -n MyProject --DataAccess EFCore --DatabaseProvider SqlServer --Authentication JWT
+dotnet new ddd-modmonolith -n MyMonolith --DataAccess EFCore --DatabaseProvider PostgreSQL --Messaging RabbitMQ
 ```
-Then open the generated project in Visual Studio.
+Then open the generated solution in Visual Studio or VS Code.
 
 
 

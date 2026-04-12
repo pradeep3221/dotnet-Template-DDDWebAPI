@@ -1,41 +1,38 @@
 using MassTransit;
-using System;
-using System.Threading.Tasks;
 
-namespace Modules.Orders.Orders.Infrastructure.Messaging {
-    public class OrderState : SagaStateMachineInstance {
-        public Guid CorrelationId { get; set; }
-        public string CurrentState { get; set; }
-        public Guid OrderId { get; set; }
-    }
+namespace Modules.Orders.Orders.Infrastructure.Messaging;
 
-    public class OrderSaga : MassTransitStateMachine<OrderState> {
-        public State Submitted { get; private set; }
-        public State Completed { get; private set; }
+public class OrderState : SagaStateMachineInstance
+{
+    public Guid CorrelationId { get; set; }
+    public string CurrentState { get; set; } = string.Empty;
+    public Guid OrderId { get; set; }
+}
 
-        public Event<OrderCreatedEvent> OrderCreated { get; private set; }
-        public Event<OrderCompletedEvent> OrderCompleted { get; private set; }
+public class OrderSaga : MassTransitStateMachine<OrderState>
+{
+    public State Submitted { get; private set; } = null!;
+    public State Completed { get; private set; } = null!;
 
-        public OrderSaga() {
-            InstanceState(x => x.CurrentState);
+    public Event<OrderCreatedIntegrationEvent> OrderCreated { get; private set; } = null!;
+    public Event<OrderCompletedEvent> OrderCompleted { get; private set; } = null!;
 
-            Event(() => OrderCreated, x => x.CorrelateById(context => context.Message.OrderId));
-            Event(() => OrderCompleted, x => x.CorrelateById(context => context.Message.OrderId));
+    public OrderSaga()
+    {
+        InstanceState(x => x.CurrentState);
 
-            Initially(
-                When(OrderCreated)
-                    .Then(context => context.Instance.OrderId = context.Data.OrderId)
-                    .TransitionTo(Submitted)
-            );
+        Event(() => OrderCreated, x => x.CorrelateById(ctx => ctx.Message.OrderId));
+        Event(() => OrderCompleted, x => x.CorrelateById(ctx => ctx.Message.OrderId));
 
-            During(Submitted,
-                When(OrderCompleted)
-                    .TransitionTo(Completed)
-            );
-        }
-    }
+        Initially(
+            When(OrderCreated)
+                .Then(ctx => ctx.Saga.OrderId = ctx.Message.OrderId)
+                .TransitionTo(Submitted));
 
-    public class OrderCompletedEvent {
-        public Guid OrderId { get; set; }
+        During(Submitted,
+            When(OrderCompleted)
+                .TransitionTo(Completed));
     }
 }
+
+public record OrderCompletedEvent(Guid OrderId);

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Modules.Orders.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!--#if (UseEFCore) -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.*" Condition="'$(DatabaseProvider)' == 'SqlServer'" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.*" Condition="'$(DatabaseProvider)' == 'PostgreSQL'" />
+    <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" Version="10.*" Condition="'$(DatabaseProvider)' == 'MySQL'" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.*" Condition="'$(DatabaseProvider)' == 'SQLite'" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.*" Condition="'$(DatabaseProvider)' == 'InMemory'" />
+    <!--#endif -->
+    <!--#if (UseDapper) -->
+    <PackageReference Include="Dapper" Version="2.*" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.*" />
+    <!--#endif -->
+    <!--#if (UseAutoMapper) -->
+    <PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.*" />
+    <!--#endif -->
+    <!--#if (UseMapster) -->
+    <PackageReference Include="Mapster" Version="7.*" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="1.*" />
+    <!--#endif -->
+    <!--#if (UseMessaging) -->
+    <PackageReference Include="MassTransit" Version="8.*" />
+    <!--#endif -->
+    <!--#if (UseRabbitMQ) -->
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.*" />
+    <!--#endif -->
+    <!--#if (UseKafka) -->
+    <PackageReference Include="MassTransit.Kafka" Version="8.*" />
+    <!--#endif -->
+    <!--#if (UseAzureServiceBus) -->
+    <PackageReference Include="MassTransit.Azure.ServiceBus.Core" Version="8.*" />
+    <!--#endif -->
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Messaging\BuildingBlocks.Messaging.csproj" />
+    <ProjectReference Include="..\Orders.Application\Orders.Application.csproj" />
+  </ItemGroup>
+</Project>

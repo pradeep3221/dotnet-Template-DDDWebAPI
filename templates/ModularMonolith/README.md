@@ -1,10 +1,31 @@
 # .NET DDD Modular Monolith Template
 
-This template provides a production-grade .NET DDD modular monolith architecture, optimized for .NET 9, Clean Architecture, CQRS, Outbox, Domain Events, and strong module boundaries.
+This template provides a production-grade .NET DDD modular monolith architecture, optimized for .NET 10, Clean Architecture, CQRS, Outbox, Domain Events, and strong module boundaries.
 
-## How to use
-1. Copy the `ModularMonolith` folder to your project root.
-2. Open the solution file and start development.
+## Quick Start
+
+```powershell
+# Install template
+cd templates/ModularMonolith
+dotnet new install .
+
+# Create new project
+dotnet new ddd-modmonolith -n MyMonolithApp
+
+# Create with specific options
+dotnet new ddd-modmonolith -n MyMonolithApp \
+  --DataAccess EFCore \
+  --DatabaseProvider PostgreSQL \
+  --Authentication JWT \
+  --Messaging RabbitMQ
+
+# Build & run
+cd MyMonolithApp
+dotnet build
+dotnet run --project src/Host/Monolith.API
+```
+
+Swagger: `https://localhost:5001/swagger` | Health: `https://localhost:5001/health`
 
 ## Folder Structure
 ```
@@ -82,54 +103,34 @@ For more details, see the sample files in each folder.
 - **CI/CD** - GitHub Actions workflow included
 - **Best Practices** - SOLID principles, modern C# patterns
 
-## 🛠️ Wiring Instructions for Production Features
+## 🛠️ How It Works
 
-To enable production-ready features in your Modular Monolith, follow these steps in `Host/Monolith.API/Program.cs`:
+All production features are **automatically wired** in `Host/Monolith.API/Program.cs` via `dotnet new` template conditionals (`//#if`).
+When you create a project with `--Authentication JWT --Caching Redis --Messaging RabbitMQ`, only the selected stacks are included in the generated code.
 
-1. **Validation (FluentValidation)**
-   - Register validators:
-     ```csharp
-     builder.Services.AddValidatorsFromAssembly(typeof(OrderValidator).Assembly);
-     ```
-   - Add pipeline behavior if using MediatR:
-     ```csharp
-     builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
-     ```
+### What gets configured automatically:
+- **MediatR + FluentValidation** pipeline (always included)
+- **Database**: EF Core or Dapper with your chosen provider
+- **Authentication**: JWT Bearer or OAuth2/OpenID Connect
+- **Caching**: HybridCache, Redis, or InMemory
+- **Messaging**: MassTransit with RabbitMQ, Kafka, or Azure Service Bus
+- **Logging**: Serilog or built-in .NET logging
+- **Swagger/OpenAPI** with JWT security definition
+- **Health Checks** with conditional DB/Redis probes
+- **API Versioning** (URL segment + header)
+- **RFC 7807 ProblemDetails** exception middleware
+- **Module Boundary Enforcement** via architecture tests
+- **OpenTelemetry** tracing and metrics (optional)
+- **Polly Resilience** retry/circuit breaker (optional)
 
-2. **API Versioning**
-   - Add versioning:
-     ```csharp
-     ApiVersioningConfig.AddApiVersioning(builder.Services);
-     ```
-
-3. **Swagger/OpenAPI**
-   - Add Swagger:
-     ```csharp
-     SwaggerConfig.AddSwagger(builder.Services);
-     ```
-   - In `app.UseSwagger()` and `app.UseSwaggerUI()` in the middleware pipeline.
-
-4. **Health Checks**
-   - Register health checks:
-     ```csharp
-     HealthChecksConfig.AddHealthChecks(builder.Services);
-     ```
-   - Map endpoint:
-     ```csharp
-     app.MapHealthChecks("/health");
-     ```
-
-5. **Global Exception Handling**
-   - Add middleware:
-     ```csharp
-     app.UseMiddleware<ExceptionMiddleware>();
-     ```
-
-6. **Docker Support**
-   - Use the provided `Dockerfile` and `docker-compose.yml` to build and run containers.
-
-7. **CI/CD**
-   - The `.github/workflows/ci.yml` file provides a sample GitHub Actions workflow for build, test, and publish.
-
-8. **Best Practices**
-   - See `Startup/BestPractices/BestPractices.md` for guidelines.
+### Key Files
+| File | Purpose |
+|------|--------|
+| `Host/Monolith.API/Program.cs` | Full DI wiring with conditional `#if` directives |
+| `Host/Monolith.API/Startup/ExceptionHandling/ExceptionMiddleware.cs` | RFC 7807 ProblemDetails error responses |
+| `Modules/Orders/Orders.API/Controllers/OrdersController.cs` | REST-compliant controller with CRUD |
+| `Modules/Orders/Orders.API/Endpoints/OrdersEndpoints.cs` | Minimal API alternative |
+| `Modules/Orders/Orders.Domain/Aggregates/Order/Order.cs` | DDD aggregate with state machine |
+| `Modules/Orders/Orders.Application/Commands/` | CQRS command handlers |
+| `Modules/Orders/Orders.Infrastructure/Persistence/` | EF Core DbContext + configurations |
+| `tests/ModuleBoundaryTests/` | Architecture tests enforcing layer dependencies |
